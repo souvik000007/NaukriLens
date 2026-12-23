@@ -1,0 +1,35 @@
+
+name: NaukriLens Daily Job Pipeline
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * *"
+
+jobs:
+  collect-jobs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run job pipeline
+        working-directory: IndiajobMarketIntelligence_Pipeline-main
+        run: python run.py
+
+      - name: Upload generated reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: naukrilens-job-reports
+          path: |
+            IndiajobMarketIntelligence_Pipeline-main/india_active_jobs_master.csv
+            IndiajobMarketIntelligence_Pipeline-main/job_details.html
+            IndiajobMarketIntelligence_Pipeline-main/coverage_report.csv
+            IndiajobMarketIntelligence_Pipeline-main/hiring_trends.json
+            IndiajobMarketIntelligence_Pipeline-main/hiring_trends.md
