@@ -18,6 +18,9 @@ concurrency:
 jobs:
   collect-jobs:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -37,7 +40,7 @@ jobs:
           mkdir -p public
           cp IndiajobMarketIntelligence_Pipeline-main/job_details.html public/index.html
 
-      - name: Upload reports
+      - name: Upload generated reports
         uses: actions/upload-artifact@v4
         with:
           name: naukrilens-job-reports
