@@ -6,6 +6,15 @@ on:
   schedule:
     - cron: "30 3 * * *"
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   collect-jobs:
     runs-on: ubuntu-latest
@@ -23,7 +32,12 @@ jobs:
         working-directory: IndiajobMarketIntelligence_Pipeline-main
         run: python run.py
 
-      - name: Upload generated reports
+      - name: Prepare website
+        run: |
+          mkdir -p public
+          cp IndiajobMarketIntelligence_Pipeline-main/job_details.html public/index.html
+
+      - name: Upload reports
         uses: actions/upload-artifact@v4
         with:
           name: naukrilens-job-reports
@@ -33,3 +47,12 @@ jobs:
             IndiajobMarketIntelligence_Pipeline-main/coverage_report.csv
             IndiajobMarketIntelligence_Pipeline-main/hiring_trends.json
             IndiajobMarketIntelligence_Pipeline-main/hiring_trends.md
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
